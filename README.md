@@ -2,6 +2,8 @@
 
 An AI agent for a parcel network's control tower. It finds late shipments before they are late, explains why, and prepares the next step for a person to approve.
 
+**[Try the demo](https://yoishik16.github.io/logistics-copilot/)** (scripted examples, no login) · Built with Claude Code
+
 **All data is synthetic.** Northline Parcel, its customers, its contractors and every shipment are invented by the simulator in this repository.
 
 ![The network map and copilot panel](docs/screenshot.png)
