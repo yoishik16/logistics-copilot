@@ -13,7 +13,7 @@ from typing import Any
 
 HERE = Path(__file__).parent
 SPECS: dict[str, dict] = {t["name"]: t for t in json.loads((HERE / "tools.json").read_text())}
-SQL = {p.stem: p.read_text() for p in (HERE / "sql" / "tools").glob("*.sql")}
+SQL = {p.stem: p.read_text() for p in sorted((HERE / "sql" / "tools").glob("*.sql"))}
 
 
 class ToolError(Exception):
