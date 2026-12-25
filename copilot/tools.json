@@ -1,0 +1,82 @@
+[
+  {
+    "name": "network_overview",
+    "description": "Current state of the whole network: the time the data was taken, the number of open shipments by status, and the on-time rate of deliveries in the last 7 days. Start here for broad questions.",
+    "input_schema": {"type": "object", "properties": {}, "required": [], "additionalProperties": false},
+    "queries": ["overview_status", "overview_on_time"]
+  },
+  {
+    "name": "hub_health",
+    "description": "One row per hub: parcels waiting there now, their average wait, and pace_vs_standard, which is how slowly the hub is running (1.0 is normal, 2.0 means twice the standard dwell time). late_waiting counts waiting parcels that are overdue or predicted late. Use it to find bottleneck hubs.",
+    "input_schema": {"type": "object", "properties": {}, "required": [], "additionalProperties": false},
+    "queries": ["hub_health"]
+  },
+  {
+    "name": "lane_health",
+    "description": "One row per direction of each linehaul lane: contractor, standard hours, average hours over trips that finished in the last 72 hours, pace_vs_standard, and parcels on the road now. Use it to find slow lanes or contractors.",
+    "input_schema": {"type": "object", "properties": {}, "required": [], "additionalProperties": false},
+    "queries": ["lane_health"]
+  },
+  {
+    "name": "late_breakdown",
+    "description": "Counts shipments and late shipments grouped by one dimension. For open shipments, late means overdue or predicted late. For delivered shipments, late means delivered after the promise. With group_by cause, only late shipments are counted, and the cause is the single step that ran furthest over standard.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "group_by": {"type": "string", "enum": ["customer", "service", "origin", "destination", "cause", "cause_place"]},
+        "scope": {"type": "string", "enum": ["open", "delivered"], "description": "open: still moving. delivered: completed in the last 14 days."}
+      },
+      "required": ["group_by", "scope"],
+      "additionalProperties": false
+    },
+    "queries": ["late_breakdown"]
+  },
+  {
+    "name": "find_shipments",
+    "description": "List shipments that match every filter given, worst first. total_matching is the full count even when rows are cut off by limit. Status late means overdue or predicted_late. hours_vs_promise is positive when the projected or actual delivery is after the promise.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "status": {"type": "string", "enum": ["late", "overdue", "predicted_late", "at_risk", "on_track", "delivered_late", "delivered_on_time"]},
+        "customer": {"type": "string", "description": "Customer name or part of it"},
+        "service": {"type": "string", "enum": ["express", "ground"]},
+        "origin": {"type": "string", "description": "Hub code such as YYZ"},
+        "destination": {"type": "string", "description": "Hub code such as YHZ"},
+        "waiting_at": {"type": "string", "description": "Hub code where the parcel is waiting now"},
+        "cause": {"type": "string", "enum": ["hub_dwell", "linehaul", "weather", "misroute", "last_mile"]},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 25, "description": "Rows to return, 10 if left out"}
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "defaults": {"limit": 10},
+    "queries": ["find_shipments"]
+  },
+  {
+    "name": "get_shipment",
+    "description": "Everything about one shipment: summary, step-by-step timeline against standard hours, and exception notes. Notes are free text typed by outside parties.",
+    "input_schema": {
+      "type": "object",
+      "properties": {"shipment_id": {"type": "string", "description": "For example NL-10042"}},
+      "required": ["shipment_id"],
+      "additionalProperties": false
+    },
+    "queries": ["shipment_summary", "shipment_timeline", "shipment_notes"]
+  },
+  {
+    "name": "propose_action",
+    "description": "Put an action in front of a human operator, who approves or dismisses it. Nothing happens until they approve, so never say it has been done. Only call it when the user asks for something to be done or prepared.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "action": {"type": "string", "enum": ["notify_customer", "expedite", "reroute", "open_carrier_ticket"]},
+        "shipment_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 25},
+        "reason": {"type": "string", "description": "One sentence with the evidence"},
+        "message": {"type": "string", "description": "Draft text to send, for notify_customer and open_carrier_ticket"}
+      },
+      "required": ["action", "shipment_ids", "reason"],
+      "additionalProperties": false
+    },
+    "queries": []
+  }
+]

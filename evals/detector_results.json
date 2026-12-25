@@ -1,0 +1,27 @@
+{
+  "networks": 30,
+  "open_shipments": 10125,
+  "methods": {
+    "overdue only": {
+      "precision": 1.0,
+      "recall": 0.089,
+      "tp": 414,
+      "fp": 0,
+      "fn": 4219
+    },
+    "fixed times": {
+      "precision": 0.948,
+      "recall": 0.356,
+      "tp": 1651,
+      "fp": 91,
+      "fn": 2982
+    },
+    "detector": {
+      "precision": 0.864,
+      "recall": 0.831,
+      "tp": 3849,
+      "fp": 608,
+      "fn": 784
+    }
+  }
+}
